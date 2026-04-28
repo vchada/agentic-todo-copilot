@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agentic Todo Copilot</title>
+  <style>
+    body{font-family:Arial,sans-serif;margin:0;background:#f6f8fb;color:#172033} main{max-width:960px;margin:auto;padding:32px}
+    section{background:white;border:1px solid #d9e2ef;border-radius:8px;padding:20px;margin:16px 0} input,button{padding:10px;margin:6px 0} button{background:#2463eb;color:white;border:0;border-radius:6px;cursor:pointer}
+    li{margin:8px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:760px){.grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+<main>
+  <h1>Agentic Todo Copilot</h1>
+  <div class="grid">
+    <section>
+      <h2>Plan a Goal</h2>
+      <input id="goal" placeholder="Launch my portfolio projects" size="34">
+      <button onclick="plan()">Draft Plan</button>
+      <ul id="plan"></ul>
+    </section>
+    <section>
+      <h2>Tasks</h2>
+      <input id="task" placeholder="Task title" size="34">
+      <button onclick="addTask()">Add Task</button>
+      <ul id="tasks"></ul>
+    </section>
+  </div>
+</main>
+<script>
+async function json(url, options){ const res = await fetch(url, options); return res.json(); }
+async function loadTasks(){ const tasks = await json('/api/tasks'); document.querySelector('#tasks').innerHTML = tasks.map(t => `<li><b>${t.status}</b> ${t.title} due ${t.dueDate}</li>`).join(''); }
+async function addTask(){ await json('/api/tasks',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:task.value})}); task.value=''; loadTasks(); }
+async function plan(){ const data = await json('/api/copilot/plan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({goal:goal.value})}); document.querySelector('#plan').innerHTML = data.proposedTasks.map(t => `<li>${t}</li>`).join(''); }
+loadTasks();
+</script>
+</body>
+</html>
